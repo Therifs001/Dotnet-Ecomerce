@@ -1,0 +1,56 @@
+@model ecommercw.Models.CartViewModel
+
+@{
+    ViewData["Title"] = "Keranjang";
+}
+
+<div class="container my-4">
+    <h2 class="mb-3">Keranjang</h2>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="alert alert-secondary">Keranjang kosong.</div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Harga</th>
+                    <th>Jumlah</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Product.Name</td>
+                        <td>@item.Product.Price.ToString("C")</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.Subtotal.ToString("C")</td>
+                        <td>
+                            <form asp-action="RemoveFromCart" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Product.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <strong>Total: @Model.Total.ToString("C")</strong>
+            <div>
+                <form asp-action="ClearCart" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-warning">Kosongkan Keranjang</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
